@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>戴旋 · 数据分析与流程自动化</title>
+<meta name="description" content="戴旋的个人主页——数据分析、流程自动化与前端可视化实践。" />
+<meta name="author" content="戴旋" />
+<meta property="og:title" content="戴旋 · 数据分析与流程自动化" />
+<meta property="og:description" content="把数据、流程与工具串成一条线，让重复的事自己跑起来。" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f4a3a'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='%23f5f2ea' text-anchor='middle'%3EDX%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#f7f4ee;
+    --bg-soft:#f1ede4;
+    --paper:#fffdf9;
+    --ink:#1d1c19;
+    --ink-soft:#4b4842;
+    --muted:#847e73;
+    --line:#dcd5c7;
+    --accent:#2f4a3a;
+    --accent-soft:#5c7f66;
+    --glow:rgba(47,74,58,.10);
+    --shadow:0 18px 50px -28px rgba(45,40,30,.55);
+    --serif:"Georgia","Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  html[data-theme="dark"]{
+    --bg:#111311;
+    --bg-soft:#171a17;
+    --paper:#191c19;
+    --ink:#eae7de;
+    --ink-soft:#c3bfb4;
+    --muted:#8d897e;
+    --line:#2b2f2b;
+    --accent:#9dc2a6;
+    --accent-soft:#7fa489;
+    --glow:rgba(157,194,166,.10);
+    --shadow:0 18px 50px -26px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    transition:background .35s ease,color .35s ease;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(720px 420px at 12% -6%, var(--glow), transparent 62%),
+      radial-gradient(560px 380px at 92% 8%, var(--glow), transparent 60%);
+  }
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block;max-width:100%}
+
+  .wrap{width:min(1120px,calc(100% - 48px));margin:0 auto;position:relative;z-index:1}
+
+  /* nav */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:saturate(160%) blur(14px);
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    width:min(1120px,calc(100% - 48px));margin:0 auto;
+    height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);letter-spacing:.02em}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:var(--accent);color:#f7f4ee;font-size:13px;letter-spacing:.06em;font-family:var(--serif);
+  }
+  .brand-name{font-size:16px}
+  .brand-name small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;line-height:1}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:13.5px;color:var(--ink-soft)}
+  .nav-links a{position:relative;padding:4px 0}
+  .nav-links a::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);
+    transform:scaleX(0);transform-origin:left;transition:transform .28s ease;
+  }
+  .nav-links a:hover::after{transform:scaleX(1)}
+  .theme-btn{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;
+    color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;transition:.25s;
+  }
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent);transform:rotate(14deg)}
+
+  /* hero */
+  .hero{padding:88px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+  .eyebrow{
+    font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:10px;margin:0 0 22px;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--accent);opacity:.6}
+  h1{
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(46px,7vw,82px);line-height:1.04;letter-spacing:-.01em;margin:0 0 6px;
+  }
+  .h1-sub{
+    font-family:var(--serif);font-size:clamp(19px,2.4vw,26px);color:var(--accent);
+    letter-spacing:.02em;margin:0 0 24px;
+  }
+  .lede{font-size:17px;color:var(--ink-soft);max-width:34em;margin:0 0 30px}
+  .lede em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--accent-soft);padding-bottom:1px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:34px}
+  .chip{
+    font-size:12.5px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;
+    color:var(--ink-soft);background:color-mix(in srgb,var(--paper) 70%,transparent);
+  }
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:999px;
+    font-size:14px;letter-spacing:.02em;transition:.25s ease;border:1px solid transparent;cursor:pointer;
+  }
+  .btn-solid{background:var(--accent);color:var(--bg)}
+  .btn-solid:hover{transform:translateY(-2px);box-shadow:0 12px 24px -16px var(--accent)}
+  .btn-ghost{border-color:var(--line);color:var(--ink-soft);background:transparent}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+  .hero-visual{position:relative}
+  .hero-visual svg{width:100%;height:auto}
+  .visual-caption{
+    margin-top:14px;font-size:11.5px;letter-spacing:.14em;color:var(--muted);
+    display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;
+  }
+
+  /* stats */
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .stat{padding:30px 26px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:none}
+  .stat-num{font-family:var(--serif);font-size:40px;line-height:1;color:var(--ink)}
+  .stat-num span{font-size:18px;color:var(--accent);vertical-align:super;margin-left:2px}
+  .stat-label{margin-top:10px;font-size:12.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+
+  /* section */
+  section{padding:96px 0}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:46px}
+  .sec-no{font-family:var(--serif);font-size:12px;color:var(--accent);letter-spacing:.18em}
+  .sec-title{font-family:var(--serif);font-size:clamp(28px,3.4vw,38px);font-weight:400;margin:0;letter-spacing:-.01em}
+  .sec-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* about */
+  .about-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:64px;align-items:start}
+  .prose p{margin:0 0 20px;color:var(--ink-soft);font-size:16px}
+  .prose p:last-child{margin-bottom:0}
+  .prose strong{color:var(--ink);font-weight:600}
+  .side-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px;
+    box-shadow:var(--shadow);
+  }
+  .side-card h3{margin:0 0 16px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .side-list{list-style:none;margin:0;padding:0;font-size:14px}
+  .side-list li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px dashed var(--line);color:var(--ink-soft)}
+  .side-list li:last-child{border-bottom:none;padding-bottom:0}
+  .side-list li b{font-weight:500;color:var(--ink)}
+
+  /* skills */
+  .skills-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:44px 64px}
+  .skill-group h3{
+    font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 22px;font-weight:600;display:flex;align-items:center;gap:10px;
+  }
+  .skill-group h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .skill{margin-bottom:18px}
+  .skill-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;color:var(--ink-soft)}
+  .skill-top b{font-weight:500;color:var(--ink)}
+  .skill-top i{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-soft));width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+
+  /* work */
+  .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .work-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 26px 26px;
+    display:flex;flex-direction:column;transition:.3s ease;position:relative;overflow:hidden;
+  }
+  .work-card::before{
+    content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--accent);
+    transform:scaleX(0);transform-origin:left;transition:transform .4s ease;
+  }
+  .work-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+  .work-card:hover::before{transform:scaleX(1)}
+  .work-no{font-family:var(--serif);font-size:12px;color:var(--muted);letter-spacing:.2em;margin-bottom:18px}
+  .work-card h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.35;margin:0 0 12px}
+  .work-card p{font-size:13.5px;color:var(--ink-soft);margin:0 0 20px;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{font-size:11px;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+
+  /* timeline */
+  .timeline{position:relative;margin:0;padding:0;list-style:none}
+  .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:var(--line)}
+  .tl-item{position:relative;padding:0 0 34px 40px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{
+    content:"";position:absolute;left:1px;top:7px;width:13px;height:13px;border-radius:50%;
+    background:var(--bg);border:1px solid var(--accent);
+  }
+  .tl-item:first-child::before{background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+  .tl-year{font-family:var(--serif);font-size:12.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:6px}
+  .tl-title{font-size:16.5px;margin:0 0 6px;color:var(--ink);font-weight:600}
+  .tl-desc{font-size:13.5px;color:var(--ink-soft);margin:0;max-width:56ch}
+
+  /* contact */
+  .contact{border-top:1px solid var(--line)}
+  .contact-inner{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
+  .contact h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5vw,56px);line-height:1.1;margin:0 0 16px}
+  .contact p{color:var(--ink-soft);margin:0;max-width:36em}
+  .mail{
+    font-family:var(--serif);font-size:clamp(18px,2.2vw,24px);color:var(--accent);
+    border-bottom:1px solid currentColor;padding-bottom:3px;white-space:nowrap;
+  }
+  .social{display:flex;gap:18px;margin-top:26px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .social a{border-bottom:1px solid transparent;transition:.2s}
+  .social a:hover{color:var(--accent);border-color:var(--accent)}
+
+  footer{
+    border-top:1px solid var(--line);padding:26px 0 40px;
+    font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.on{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+  @media print{
+    .reveal{opacity:1!important;transform:none!important}
+    .bar i{width:70%}
+    .nav{position:static}
+  }
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;gap:40px;padding:64px 0 48px}
+    .hero-visual{max-width:420px}
+    .about-grid{grid-template-columns:1fr;gap:34px}
+    .work-grid{grid-template-columns:1fr}
+    .skills-wrap{grid-template-columns:1fr;gap:34px}
+    .contact-inner{grid-template-columns:1fr;gap:24px;align-items:start}
+    .nav-links{display:none}
+  }
+  @media (max-width:640px){
+    .wrap,.nav-inner{width:calc(100% - 32px)}
+    .stats{grid-template-columns:1fr}
+    .stat{border-right:none;border-bottom:1px solid var(--line);padding:22px 18px}
+    .stat:last-child{border-bottom:none}
+    section{padding:64px 0}
+    h1{font-size:44px}
+    footer{flex-direction:column;gap:8px}
+    .contact-inner .mail{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">DX</span>
+      <span class="brand-name">戴旋<small>Dai Xuan</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#about">关于</a>
+      <a href="#skills">能力</a>
+      <a href="#work">作品</a>
+      <a href="#journey">经历</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" aria-label="切换深色模式" title="切换深色模式">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Personal Portfolio · 2026</p>
+        <h1>戴旋</h1>
+        <p class="h1-sub">数据 · 流程 · 可视化</p>
+        <p class="lede">
+          我把零散的表格、口径和重复操作，整理成<em>能自己跑起来的流程</em>。
+          做过运营数据分析、报表自动化，也做把结果讲清楚的那一层——看板、分析卡与一页纸简报。
+        </p>
+        <div class="chips">
+          <span class="chip">数据分析</span>
+          <span class="chip">流程自动化</span>
+          <span class="chip">HTML / CSS 可视化</span>
+          <span class="chip">AI 工具编排</span>
+        </div>
+        <div class="cta">
+          <a class="btn btn-solid" href="#work">
+            查看作品
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/daixuan1026" target="_blank" rel="noopener">
+            GitHub
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <svg viewBox="0 0 420 420" role="img" aria-label="抽象几何图形：数据流向洞察">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.16"></stop>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <g style="color: var(--accent)">
+            <rect x="1" y="1" width="418" height="418" rx="20" fill="url(#g1)" stroke="currentColor" stroke-opacity="0.18"></rect>
+            <g stroke="currentColor" stroke-opacity="0.13" stroke-width="1">
+              <path d="M30 90h360M30 150h360M30 210h360M30 270h360M30 330h360"></path>
+              <path d="M90 30v360M150 30v360M210 30v360M270 30v360M330 30v360"></path>
+            </g>
+            <circle cx="210" cy="210" r="132" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2"></circle>
+            <circle cx="210" cy="210" r="92" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></circle>
+            <circle cx="210" cy="210" r="48" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.5"></circle>
+            <path d="M210 78v264M78 210h264" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></path>
+            <g fill="currentColor">
+              <circle cx="210" cy="78" r="4.5"></circle>
+              <circle cx="342" cy="210" r="4.5"></circle>
+              <circle cx="210" cy="342" r="4.5"></circle>
+              <circle cx="78" cy="210" r="4.5"></circle>
+              <circle cx="210" cy="210" r="6"></circle>
+            </g>
+            <path d="M210 210 L300 120" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 5"></path>
+            <circle cx="300" cy="120" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+            <circle cx="300" cy="120" r="3" fill="currentColor"></circle>
+            <text x="308" y="116" font-family="Georgia, serif" font-size="11" fill="currentColor" fill-opacity="0.75">insight</text>
+            <text x="34" y="384" font-family="Georgia, serif" font-size="10.5" letter-spacing="2" fill="currentColor" fill-opacity="0.5">DATA → FLOW → STORY</text>
+          </g>
+        </svg>
+        <div class="visual-caption"><span>从原始数据到可读结论</span><span>FIG. 01</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat">
+        <div class="stat-num">4<span>类</span></div>
+        <div class="stat-label">核心能力方向</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">12<span>+</span></div>
+        <div class="stat-label">自建工具与自动化流程</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">8<span>h</span></div>
+        <div class="stat-label">每周节省的重复劳动</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">01</span><h2 class="sec-title">关于我</h2></div>
+      <div class="about-grid">
+        <div class="prose reveal">
+          <p>
+            我的工作方式偏「工程化」：先弄清口径，再谈图表。一个数字在不同系统里为什么对不上，
+            往往比数字本身更值得追问——所以我习惯把取数、清洗、校验、呈现拆成可复用的环节，
+            而不是每个月底重做一遍。
+          </p>
+          <p>
+            目前主要做三件事：<strong>运营数据分析</strong>（客流、消费、客群结构的口径统一与拆解）、
+            <strong>报表与分析材料自动化</strong>（从数据源直出单页 HTML 分析卡、定时早报），
+            以及<strong>用 AI 工具搭建轻量工作流</strong>（把调研、审阅、汇总这类流程固化下来）。
+          </p>
+          <p>
+            写代码不是为了炫技，是为了让结论来得更快、更稳、更容易被复用。做出来的东西，
+            我希望是同事看一眼就知道怎么用、半年后自己还能看懂的那一种。
+          </p>
+        </div>
+        <aside class="side-card reveal">
+          <h3>速览</h3>
+          <ul class="side-list">
+            <li><b>方向</b><span>数据 / 自动化 / 可视化</span></li>
+            <li><b>常用</b><span>Python · SQL · HTML/CSS</span></li>
+            <li><b>风格</b><span>先口径，后图表</span></li>
+            <li><b>偏好</b><span>单文件、可离线、可复现</span></li>
+            <li><b>在做</b><span>把经验包成工具</span></li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">能力结构</h2></div>
+      <div class="skills-wrap">
+        <div class="skill-group reveal">
+          <h3>数据与分析</h3>
+          <div class="skill">
+            <div class="skill-top"><b>Excel / 透视表与建模</b><i>熟练</i></div>
+            <div class="bar"><i data-w="92"></i></div>
+          </div>
+          <div class="skill">
+            <div class="skill-top"><b>SQL 取数与口径核对</b><i>熟练</i></div>
+            <div class="bar"><i data-w="85"></i></div>
+          </div>
+          <div class="skill">
+            <div class="skill-top"><b>Python 数据处理（pandas）</b><i>常用</i></div>
+            <div class="bar"><i data-w="80"></i></div>
+          </div>
+          <div class="skill">
+            <div class="skill-top"><b>指标体系与拆解</b><i>常用</i></div>
+            <div class="bar"><i data-w="78"></i></div>
+          </div>
+        </div>
+
+        <div class="skill-group reveal">
+          <h3>工程与自动化</h3>
+          <div class="skill">
+            <div class="skill-top"><b>数据管道与定时任务</b><i>熟练</i></div>
+            <div class="bar"><i data-w="88"></i></div>
+          </div>
+          <div class="skill">
+            <div class="skill-top"><b>HTML / CSS 自包含报表</b><i>熟练</i></div>
+            <div class="bar"><i data-w="90"></i></div>
+          </div>
+          <div class="skill">
+            <div class="skill-top"><b>Git 版本管理与协作</b><i>常用</i></div>
+            <div class="bar"><i data-w="75"></i></div>
+          </div>
+          <div class="skill">
+            <div class="skill-top"><b>AI 工具编排与提示设计</b><i>熟练</i></div>
+            <div class="bar"><i data-w="86"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">代表项目</h2></div>
+      <div class="work-grid">
+        <article class="work-card reveal">
+          <div class="work-no">01 / ANALYTICS</div>
+          <h3>景区运营分析卡生成器</h3>
+          <p>从数据接口取客流、客群、消费三类明细，自动校验合计与客单价，输出一张含曲线、占比与算式台账的单页分析卡，并把「单日不能说明什么」写进结论。</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">单页 HTML</span></div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-no">02 / AUTOMATION</div>
+          <h3>每日科技早报机器人</h3>
+          <p>每天固定时间抓取多个资讯源的当日条目，去重、打分、按主题归并，生成一份可直接转发的早报，并在源不可达时标注缺项而不是静默留白。</p>
+          <div class="tags"><span class="tag">定时任务</span><span class="tag">多源聚合</span><span class="tag">摘要</span></div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-no">03 / TOOLING</div>
+          <h3>可复用技能包</h3>
+          <p>把反复出现的操作流程固化成带脚本与模板的技能包：一次写清口径，之后每次只需要换日期和范围，产出结构与校验都保持一致。</p>
+          <div class="tags"><span class="tag">工作流封装</span><span class="tag">模板化</span><span class="tag">可复现</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">实践路径</h2></div>
+      <ol class="timeline">
+        <li class="tl-item reveal">
+          <div class="tl-year">现在</div>
+          <h4 class="tl-title">把流程做成工具</h4>
+          <p class="tl-desc">把重复度最高的取数、校验、出报告环节封装成可复用技能包，减少手工环节带来的口径漂移。</p>
+        </li>
+        <li class="tl-item reveal">
+          <div class="tl-year">近期</div>
+          <h4 class="tl-title">报表自动化与可视化</h4>
+          <p class="tl-desc">用单文件 HTML 替代拼装式的汇报材料，加图表、加算式、加打印样式，让一份材料既能投屏也能打印。</p>
+        </li>
+        <li class="tl-item reveal">
+          <div class="tl-year">此前</div>
+          <h4 class="tl-title">运营数据分析</h4>
+          <p class="tl-desc">负责客流与消费数据的口径统一、分时结构与客群拆解，为运营排班与品类调整提供依据。</p>
+        </li>
+        <li class="tl-item reveal">
+          <div class="tl-year">起步</div>
+          <h4 class="tl-title">Excel 与报表基础</h4>
+          <p class="tl-desc">从透视表、函数与模板做起，养成先对齐定义、再动手统计的习惯。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div class="contact-inner">
+        <div>
+          <h2>欢迎交流<br />数据与流程的事</h2>
+          <p>如果你也在头疼口径对不上、报表要重做、流程没法复用，欢迎来信交换做法。</p>
+          <div class="social">
+            <a href="https://github.com/daixuan1026" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://github.com/daixuan1026/Project-Repository-" target="_blank" rel="noopener">Project Repository</a>
+            <a href="#top">回到顶部</a>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <a class="mail" href="mailto:daixuan1026@users.noreply.github.com">daixuan1026@users.noreply.github.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>© <span id="yr">2026</span> 戴旋 · Dai Xuan</span>
+    <span>单文件静态页面 · 无外部依赖</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    var saved = null;
+    try { saved = localStorage.getItem('dx-theme'); } catch (e) {}
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('dx-theme', next); } catch (e) {}
+    });
+
+    var yr = document.getElementById('yr');
+    if (yr) { yr.textContent = new Date().getFullYear(); }
+
+    function fillBars(scope) {
+      var bars = scope.querySelectorAll ? scope.querySelectorAll('.bar i') : [];
+      Array.prototype.forEach.call(bars, function (b) { b.style.width = b.getAttribute('data-w') + '%'; });
+    }
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add('on');
+            fillBars(en.target);
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { el.classList.add('on'); });
+      fillBars(document);
+    }
+
+    // 兜底：无论如何，加载后保证内容可见（打印、无滚动、脚本异常等情况）
+    setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { el.classList.add('on'); });
+      fillBars(document);
+    }, 2200);
+  })();
+</script>
+</body>
+</html>

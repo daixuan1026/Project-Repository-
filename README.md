@@ -51,15 +51,17 @@ python -m http.server 8080
 - 联系方式：`mailto:` 后面的邮箱地址，以及 `github.com/daixuan1026` 两处链接
 - 主题色：`:root` 里的 `--accent`（浅色）与 `html[data-theme="dark"]` 里的 `--accent`（深色）
 
-## 发布到 GitHub Pages
+## 发布状态
 
-仓库推送到 GitHub 后，在 **Settings → Pages** 中选择 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存后站点会发布在：
+GitHub Pages 已启用（`Deploy from a branch`：分支 `main`，目录 `/ (root)`），站点地址：
 
 ```
 https://daixuan1026.github.io/Project-Repository-/
 ```
 
-首页需命名为 `index.html`（本项目已满足）。
+仓库地址：https://github.com/daixuan1026/Project-Repository-
+
+首页命名为 `index.html`（已满足）。后续修改推送 `main` 分支后，Pages 会自动重新构建。
 
 ## 许可
 
